@@ -337,7 +337,7 @@ function mk_kasse(){let typen;do{typen=MUENZ.filter(()=>Math.random()<.8);}while
  const fig=`<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${typen.map((x,i)=>mSvg(x[0],anz[i])).join("")}</div>`;
  const t1=`Der Fuchs zieht blind eine Münze aus der Kassette. Wie viele verschiedene Ergebnisse gibt es?`;
  const t2=`A := „Die Münze ist mindestens 50 ct wert“. Wie viele Münzen in der Kassette gehören zum Gegenereignis Ā?`;
- const t3=`Wie viel Geld ist das zusammen? Gebt den Betrag in Euro an (nur die Zahl).`;
+ const t3=`Wie viel Geld sind die Münzen aus dem Gegenereignis Ā zusammen (also nur die Münzen unter 50 ct aus Aufgabe 2)? Gebt den Betrag in Euro an (nur die Zahl).`;
  return [T(t1+vl(t1),"N",typen.length,{fig,lh:{g:`Münzarten ${typen.map(x=>x[0]).join(", ")}`,s:"Anzahl der verschiedenen Münzarten"},tip1:"Ein Ergebnis ist eine Münzart, nicht eine einzelne Münze.",tip2:"Zählt die verschiedenen Sorten."}),
   T(t2+vl(t2),"N",gn,{fig,lh:{g:`Ā := „Die Münze ist weniger als 50 ct wert“: ${G.map(([x,n])=>n+" × "+x[0]).join(", ")}`,s:"Anzahl der Münzen in Ā"},tip1:"Ā heißt: weniger als 50 ct.",tip2:"Zählt alle 20-ct- und 10-ct-Münzen."}),
   T(t3+vl(t3),"N",gw,{fig,lh:{g:G.map(([x,n])=>n+" × "+x[0]).join(", ")+" (aus Aufgabe 2)",s:"Wert dieser Münzen",e:"€"},tip1:"Rechnet zuerst in Cent und dann in Euro um.",tip2:"100 ct = 1 €"})]}
