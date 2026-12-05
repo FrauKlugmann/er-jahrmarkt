@@ -167,6 +167,18 @@ footer{color:var(--muted);text-align:right;font-size:.85rem;padding-top:4px}
 .urkunde h3{margin:.2em 0;font-size:1.6rem;color:#7a4a05}.urkunde .gr{font-size:2.2rem;font-weight:800}
 .tafeltext{font-size:22px!important;gap:8px!important;padding:0 22px;box-sizing:border-box;text-shadow:0 0 4px rgba(255,255,255,.45)!important}
 .tafeltext .t1{font-size:29px!important;margin-bottom:4px!important}
+
+.opts{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.opt{font:inherit;font-weight:700;text-align:left;padding:12px 16px;border-radius:12px;border:2px solid var(--gold,#e8b23a);background:#1a0f06;color:#fbf3e4;cursor:pointer;line-height:1.35}
+.opt:hover:not(:disabled){background:#2c1a0b}.opt.right{border-color:#5ee6a0;background:#123222}.opt.wrongo{border-color:#ff6b6b;background:#3a1414}
+.selhint{margin:10px 0 4px;opacity:.85;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.chip{min-width:52px;padding:10px 12px;font:inherit;font-weight:800;font-size:1.05rem;border-radius:10px;border:2px solid #1565C0;background:#fff;color:#1565C0;cursor:pointer}
+.chip.on{background:#C2410C;border-color:#C2410C;color:#fff}.chips.om .chip.on{background:#1565C0;border-color:#1565C0}.chips.ab .chip.on{background:#555;border-color:#555}
+.chips.grid{display:grid;gap:5px}.chips.grid .chip{min-width:0;padding:7px 8px;font-size:.92rem}
+.setv{text-align:center;font-weight:800;font-size:1.25rem;margin:8px 0;color:#ffd36b;min-height:1.5em}
+.frc{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .15em}.frc span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(var(--y)) rotate(var(--r))}}@keyframes radsway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
 </style>
 </head>
 <body>
@@ -302,46 +314,74 @@ const vl=t=>` <button type="button" class="vlk" aria-label="Vorlesen" onclick="t
 const menge=a=>a.length?"{"+a.join("; ")+"}":"{ }";
 const euro=x=>x.toFixed(2).replace(".",",")+" €";
 
-/* ===== Aufgaben (Niveau: 3. Trainer-Runde und darüber) ===== */
-function mk_trommel(){const n=pick([30,40,45,50]),m=n-n/5,qs=new Set();for(let z=1;z<=n;z++)if(z%5)qs.add(String(z).split("").reduce((a,b)=>a+ +b,0));const nq=qs.size;
- const t1=`Der Fuchs hatte Lose mit den Nummern 1 bis ${n}. Alle Lose, deren Nummer durch 5 teilbar ist, hat er als Hauptgewinne aussortiert. Die übrigen Lose liegen in der Trommel. Ein Los wird gezogen. Wie viele mögliche Ergebnisse gibt es?`;
- const t2=`Beim Ziehen schaut der Fuchs jetzt nur auf die letzte Ziffer der Losnummer. Wie viele verschiedene Ergebnisse gibt es?`;
- const t3=`Und wenn der Fuchs nur auf die Quersumme der Losnummer schaut? Wie viele verschiedene Ergebnisse gibt es dann?`;
- return [T(t1+vl(t1),"N",m,{lh:{g:`Lose 1 bis ${n}, ohne die Nummern, die durch 5 teilbar sind (${n/5} Stück)`,s:"Anzahl der möglichen Ergebnisse"},tip1:"Wie viele Nummern von 1 bis "+n+" sind durch 5 teilbar?",tip2:`${n} − ${n/5}`}),
-  T(t2+vl(t2),"N",8,{lh:{g:`Lose aus Aufgabe 1 (keine Nummer endet auf 0 oder 5)`,s:"Anzahl der möglichen Endziffern"},tip1:"Welche Endziffern kann eine Nummer haben, die nicht durch 5 teilbar ist?",tip2:"Endziffern 0 bis 9 – aber 0 und 5 fehlen."}),
-  T(t3+vl(t3),"N",nq,{lh:{g:`Lose aus Aufgabe 1, Quersummen ${menge([...qs].sort((a,b)=>a-b))}`,s:"Anzahl der verschiedenen Quersummen"},tip1:"Sucht die kleinste und die größte Quersumme.",tip2:"Prüft, welche Quersummen dazwischen wirklich vorkommen. Jede zählt nur einmal."})]}
+/* ===== Aufgaben Raum 1 (Woche 1: Z1 Zufallsexperimente und Ergebnisse · Z2 Ereignisse · Z3 sicher/unmöglich/Gegenereignis) ===== */
+function mk_trommel(){const n=pick([30,40,45,50]);
+ const zufall=["Der Fuchs zieht mit verbundenen Augen ein Los aus der gut gemischten Trommel.","Ole wirft eine Münze, um zu entscheiden, wer zuerst angeln darf.","Mia dreht das Glücksrad der Losbude.","Der Fuchs würfelt mit seinem Spezialwürfel."];
+ const kein=["Der Fuchs zählt, wie viele Lose noch in der Trommel liegen.","Das Riesenrad braucht für eine Runde immer genau 5 Minuten.","Die Losbude schließt jeden Abend um 22 Uhr.","Der Fuchs lässt ein Los los – es fällt nach unten.","Ein Glücksrad mit Magnet bleibt immer bei der 7 stehen."];
+ const frage=rand(2);let t1;
+ if(frage===0){const k=shuffle(kein).slice(0,3),z=pick(zufall);t1=C(`Welcher Vorgang in der Losbude ist ein Zufallsexperiment?`,[z,...k],0,{lh:{g:"Vier Vorgänge",s:"das Zufallsexperiment"},tip1:"Prüft die drei Bedingungen: mehrere Ergebnisse · nicht vorhersagbar · beliebig oft wiederholbar.",tip2:"Bei drei Vorgängen weiß man das Ergebnis schon vorher."})}
+ else{const z=shuffle(zufall).slice(0,3),k=pick(kein);t1=C(`Drei dieser Vorgänge sind Zufallsexperimente. Welcher ist KEIN Zufallsexperiment?`,[k,...z],0,{lh:{g:"Vier Vorgänge",s:"kein Zufallsexperiment"},tip1:"Prüft die drei Bedingungen: mehrere Ergebnisse · nicht vorhersagbar · beliebig oft wiederholbar.",tip2:"Bei welchem Vorgang weiß man das Ergebnis schon vorher?"})}
+ const fall=pick([["Der Fuchs sagt: „Mein Glücksrad hat einen Magneten – es bleibt immer bei der 7 stehen.“","Das Ergebnis ist vorher bekannt (vorhersagbar)."],["Der Fuchs lässt ein Los los und schaut, ob es nach unten fällt.","Das Ergebnis ist vorher bekannt (vorhersagbar)."]]);
+ const t2q=`${fall[0]} Warum ist das kein Zufallsexperiment?`;
+ const t2=C(t2q+vl(t2q),[fall[1],"Es gibt zu viele mögliche Ergebnisse.","Man kann es nicht noch einmal machen.","Es ist zu einfach."].filter((x,i,a)=>a.indexOf(x)===i),0,{lh:{g:fall[0],s:"Begründung"},tip1:"Eine der drei Bedingungen ist verletzt – welche?",tip2:"Kann man das Ergebnis schon vorher sagen? Gibt es mehrere Ergebnisse?"});
+ const end=[1,2,3,4,6,7,8,9];
+ const t3q=`In der Trommel liegen die Lose 1 bis ${n}. Alle Lose, deren Nummer durch 5 teilbar ist, hat der Fuchs als Hauptgewinne aussortiert. Ein Los wird gezogen, der Fuchs schaut nur auf die letzte Ziffer der Losnummer. Gebt die Ergebnismenge Ω an.`;
+ const t3=Sx(t3q+vl(t3q),[0,1,2,3,4,5,6,7,8,9],end,{pre:"Ω = ",hint:"Tippt alle möglichen Endziffern an.",lh:{g:`Lose 1 bis ${n} ohne die Vielfachen von 5, Ergebnis = letzte Ziffer`,s:"Ω"},tip1:"Welche Endziffern haben Zahlen, die durch 5 teilbar sind?",tip2:"Zahlen mit Endziffer 0 oder 5 sind aussortiert. Alle anderen Endziffern kommen vor."});
+ return [t1,t2,t3]}
 let TAFEL=null;
-function mk_tafel(){let m,d,k,A,B,AB;
- do{m=pick([12,15,16,18,20]);d=pick([3,4]);k=Math.floor(m/2)+rand(Math.floor(m/2)-2);const O=Array.from({length:m},(_,i)=>i+1);A=O.filter(x=>x%d===0);B=O.filter(x=>x>k);AB=A.filter(x=>x>k);}while(AB.length<2);
- const U=new Set(A.concat(B)).size,sum=AB.reduce((a,b)=>a+b,0);TAFEL={m,d,k};
- const t1=`Das Glücksrad der Losbude wird gedreht. Wie viele Ergebnisse gehören zum Ereignis A?`;
- const t2=`Wie viele Ergebnisse bringen mindestens einen Preis?`;
- const t3=`Manche Zahlen bringen sogar beide Preise. Addiert alle diese Zahlen.`;
- return [T(t1,"N",A.length,{lh:{g:`Glücksrad 1 bis ${m}, A := „Zahl durch ${d} teilbar“`,s:`A = ${menge(A)}`},tip1:"Lest an der Tafel, wie viele Felder das Glücksrad hat und was A bedeutet.",tip2:"Schreibt A als Menge auf und zählt."}),
-  T(t2,"N",U,{lh:{g:`A = ${menge(A)}, B := „Zahl größer als ${k}“ = ${menge(B)}`,s:"Anzahl der Zahlen in A oder B"},tip1:"Schreibt auch B als Menge auf.",tip2:"Zahlen, die in A und in B stehen, zählen nur einmal!"}),
-  T(t3,"N",sum,{lh:{g:`Zahlen in A und B: ${menge(AB)}`,s:"Summe dieser Zahlen"},tip1:"Gesucht sind die Zahlen, die in beiden Mengen stehen.",tip2:"Sie sind durch "+d+" teilbar und größer als "+k+"."})]}
+function mk_tafel(){let m,d,k,A,B;
+ do{m=pick([12,15,16,18,20]);d=pick([3,4]);k=Math.floor(m/2)+rand(Math.floor(m/2)-2);const O=Array.from({length:m},(_,i)=>i+1);A=O.filter(x=>x%d===0);B=O.filter(x=>x>k);}while(A.filter(x=>x>k).length<1||A.filter(x=>x<=k).length<1);
+ TAFEL={m,d,k};const O=Array.from({length:m},(_,i)=>i+1);
+ const t1=Sx(`Lest die Gewinnregeln an der Tafel. Gebt das Ereignis A als Menge an.`,O,A,{pre:"A = ",lh:{g:`Glücksrad 1 bis ${m}, A := „Zahl durch ${d} teilbar“`,s:"A"},tip1:`Welche Zahlen von 1 bis ${m} kann man ohne Rest durch ${d} teilen?`,tip2:`Die ${d}er-Reihe: ${d}, ${2*d}, …`});
+ const typ=pick(["A","B","AB","keins"]);let z;
+ const inA=x=>x%d===0,inB=x=>x>k;
+ const cand=O.filter(x=>typ==="A"?inA(x)&&!inB(x):typ==="B"?!inA(x)&&inB(x):typ==="AB"?inA(x)&&inB(x):!inA(x)&&!inB(x));z=pick(cand);
+ const opts=["nur A (Plüschtier)","nur B (Lebkuchenherz)","A und B (beide Preise)","weder A noch B (Niete)"],ri={A:0,B:1,AB:2,keins:3}[typ];
+ const t2q=`Das Glücksrad bleibt bei der ${z} stehen. Welche Ereignisse sind eingetreten?`;
+ const t2=C(t2q,opts,ri,{lh:{g:`Rad zeigt ${z}; A := „durch ${d} teilbar“, B := „größer als ${k}“`,s:"eingetretene Ereignisse"},tip1:"Ein Ereignis tritt ein, wenn eines seiner Ergebnisse eintritt.",tip2:`Ist ${z} durch ${d} teilbar? Ist ${z} größer als ${k}?`});
+ const art=pick(["klein","gross","ungerade","vielf"]);let Cm,ok,falsch;const j=2+rand(Math.floor(m/2)-1);
+ if(art==="klein"){Cm=O.filter(x=>x<=j);ok=`Zahl kleiner als ${j+1}`;falsch=[`Zahl kleiner als ${j}`,`Zahl höchstens ${j+1}`,`Zahl größer als ${j}`]}
+ else if(art==="gross"){const g=m-j;Cm=O.filter(x=>x>=g);ok=`Zahl mindestens ${g}`;falsch=[`Zahl größer als ${g}`,`Zahl höchstens ${g}`,`Zahl mindestens ${g+1}`]}
+ else if(art==="ungerade"){Cm=O.filter(x=>x%2);ok="ungerade Zahl";falsch=["gerade Zahl","Zahl durch 3 teilbar","Primzahl"]}
+ else{const e=d===3?4:3;Cm=O.filter(x=>x%e===0);ok=`Zahl durch ${e} teilbar`;falsch=[`Zahl durch ${d} teilbar`,`Zahl durch ${2*e} teilbar`,"gerade Zahl"]}
+ const t3q=`Der Fuchs schreibt ein neues Ereignis an: C = ${SETS(Cm)}. Welche Beschreibung passt zu C?`;
+ const t3=C(t3q+vl(t3q),[`C := „${ok}“`,...falsch.map(f=>`C := „${f}“`)],0,{lh:{g:`Glücksrad 1 bis ${m}, C = ${SETS(Cm)}`,s:"Beschreibung"},tip1:"Prüft jede Beschreibung: Gehören genau diese Zahlen dazu – nicht mehr und nicht weniger?",tip2:"Achtet auf „kleiner als“ und „höchstens“ bzw. „größer als“ und „mindestens“."});
+ return [t1,t2,t3]}
 const WUERFEL=[[1,1,3,4,4,6],[2,2,3,5,5,8],[0,1,1,2,4,4],[1,2,2,5,6,6],[2,3,3,5,7,7],[1,3,3,4,6,9]];
 function wSvg(z){return `<svg viewBox="0 0 70 70" width="58" height="58"><rect x="3" y="3" width="64" height="64" rx="12" fill="#fff" stroke="#333" stroke-width="3"/><text x="35" y="46" font-size="30" font-weight="700" text-anchor="middle" font-family="Arial">${z}</text></svg>`}
-function mk_becher(){const f=pick(WUERFEL),O=[...new Set(f)].sort((a,b)=>a-b),k=O[1+rand(O.length-2)],G=O.filter(x=>x<k),mx=O[O.length-1];
- const fig=`<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${f.map(wSvg).join("")}</div>`;
- const t1=`Der Fuchs würfelt mit dem Spezialwürfel. A := „Augenzahl mindestens ${k}“. Wie viele Ergebnisse gehören zum Gegenereignis Ā?`;
- const t2=`Addiert alle Ergebnisse, die zum Gegenereignis Ā gehören.`;
- const t3=`Der Fuchs möchte ein sicheres Ereignis: B := „Augenzahl kleiner als x“. Wie groß muss x mindestens sein?`;
- return [T(t1+vl(t1),"N",G.length,{fig,lh:{g:`Würfel ${f.join(", ")}, Ω = ${menge(O)}, A := „Augenzahl mindestens ${k}“`,s:`Ā = ${menge(G)}, Anzahl`},tip1:"Gebt zuerst Ω an – jede Zahl nur einmal.",tip2:"Ā enthält alle Ergebnisse, die nicht zu A gehören: kleiner als "+k+"."}),
-  T(t2+vl(t2),"N",G.reduce((a,b)=>a+b,0),{fig,lh:{g:`Ā = ${menge(G)} (aus Aufgabe 1)`,s:"Summe der Ergebnisse von Ā"},tip1:"Nehmt Ā aus der ersten Aufgabe.",tip2:"Jedes Ergebnis nur einmal addieren."}),
-  T(t3+vl(t3),"N",mx+1,{fig,lh:{g:`Ω = ${menge(O)}, größte Augenzahl ${mx}`,s:"kleinstes x, damit B sicher ist"},tip1:"Sicher heißt: Alle Ergebnisse gehören zu B.",tip2:"Auch die größte Augenzahl muss kleiner als x sein."})]}
-const MUENZ=[["2 €",200],["1 €",100],["50 ct",50],["20 ct",20],["10 ct",10]];
-function mSvg(t,n){const gold=/€|50/.test(t);return `<div style="text-align:center;font-weight:700"><svg viewBox="0 0 60 60" width="50" height="50"><circle cx="30" cy="30" r="26" fill="${gold?"#e8c25a":"#c98a4b"}" stroke="#6b4a10" stroke-width="3"/><text x="30" y="36" font-size="15" font-weight="700" text-anchor="middle" font-family="Arial">${t}</text></svg><div>${n} ×</div></div>`}
-function mk_kasse(){let typen;do{typen=MUENZ.filter(()=>Math.random()<.8);}while(typen.length<4||!typen.some(x=>x[1]<50)||!typen.some(x=>x[1]>=50));
- const anz=typen.map(()=>1+rand(6)),G=typen.map((x,i)=>[x,anz[i]]).filter(([x])=>x[1]<50),gn=G.reduce((a,[,n])=>a+n,0),gw=G.reduce((a,[x,n])=>a+x[1]*n,0)/100;
+function mk_becher(){const f=pick(WUERFEL),O=[...new Set(f)].sort((a,b)=>a-b),k=O[1+rand(O.length-2)],G=O.filter(x=>x<k),mx=O[O.length-1],mn=O[0];
+ const fig=`<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">${f.map(wSvg).join("")}</div>`,P10=[0,1,2,3,4,5,6,7,8,9];
+ const t1q=`Der Fuchs würfelt einmal mit dem Spezialwürfel. Gebt die Ergebnismenge Ω an.`;
+ const t1=Sx(t1q,P10,O,{fig,pre:"Ω = ",lh:{g:`Würfel ${f.join(", ")}`,s:"Ω"},tip1:"Welche Zahlen können oben liegen?",tip2:"Jedes Ergebnis nur einmal – auch wenn es auf zwei Seiten steht."});
+ const fehlt=P10.filter(x=>!O.includes(x)&&x>mn&&x<mx);
+ const ev=[[`Augenzahl höchstens ${mx}`,"s"],[`Augenzahl mindestens ${mn}`,"s"],[`Augenzahl größer als ${mx}`,"u"],[`Augenzahl kleiner als ${mn}`,"u"],[`Augenzahl kleiner als ${mx}`,"w"],[`Augenzahl größer als ${mn}`,"w"],[`gerade Augenzahl`,O.every(x=>x%2===0)?"s":O.every(x=>x%2)?"u":"w"]];
+ if(fehlt.length){const x=pick(fehlt);ev.push([`Augenzahl ${x}`,"u"],[`Augenzahl nicht ${x}`,"s"])}
+ const ziel=pick(["s","u"]),richtig=pick(ev.filter(e=>e[1]===ziel)),rest=shuffle(ev.filter(e=>e[1]!==ziel)).slice(0,3);
+ const t2q=`Welches dieser Ereignisse ist beim Spezialwürfel ${ziel==="s"?"sicher":"unmöglich"}?`;
+ const t2=C(t2q,[richtig[0],...rest.map(e=>e[0])],0,{fig,lh:{g:`Ω = ${SETS(O)}`,s:ziel==="s"?"sicheres Ereignis":"unmögliches Ereignis"},tip1:ziel==="s"?"Sicher heißt: Das Ereignis tritt immer ein – alle Ergebnisse gehören dazu.":"Unmöglich heißt: Das Ereignis tritt nie ein – kein Ergebnis gehört dazu.",tip2:"Schreibt Ω auf und prüft jedes Ereignis mit allen Zahlen aus Ω."});
+ const t3q=`A := „Augenzahl mindestens ${k}“. Gebt das Gegenereignis Ā als Menge an.`;
+ const t3=Sx(t3q+vl(t3q),O,G,{fig,pre:"Ā = ",hint:"Tippt alle Ergebnisse von Ā an.",lh:{g:`Ω = ${SETS(O)}, A := „Augenzahl mindestens ${k}“`,s:"Ā"},tip1:"Ā enthält alle Ergebnisse aus Ω, die NICHT zu A gehören.",tip2:`Das Gegenteil von „mindestens ${k}“ ist „kleiner als ${k}“.`});
+ return [t1,t2,t3]}
+const MUENZ=[["2 €",200],["1 €",100],["50 ct",50],["20 ct",20],["10 ct",10],["5 ct",5]];
+function mSvg(t,n){const gold=/€|50|20|10/.test(t)&&!/5 ct/.test(t);return `<div style="text-align:center;font-weight:700"><svg viewBox="0 0 60 60" width="50" height="50"><circle cx="30" cy="30" r="26" fill="${gold?"#e8c25a":"#c98a4b"}" stroke="#6b4a10" stroke-width="3"/><text x="30" y="36" font-size="15" font-weight="700" text-anchor="middle" font-family="Arial">${t}</text></svg><div>${n} ×</div></div>`}
+function mk_kasse(){let typen;do{typen=MUENZ.filter(()=>Math.random()<.65);}while(typen.length<3||typen.length>5);
+ const anz=typen.map(()=>1+rand(6));
  const fig=`<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${typen.map((x,i)=>mSvg(x[0],anz[i])).join("")}</div>`;
- const t1=`Der Fuchs zieht blind eine Münze aus der Kassette. Wie viele verschiedene Ergebnisse gibt es?`;
- const t2=`A := „Die Münze ist mindestens 50 ct wert“. Wie viele Münzen in der Kassette gehören zum Gegenereignis Ā?`;
- const t3=`Wie viel Geld sind die Münzen aus dem Gegenereignis Ā zusammen (also nur die Münzen unter 50 ct aus Aufgabe 2)? Gebt den Betrag in Euro an (nur die Zahl).`;
- return [T(t1+vl(t1),"N",typen.length,{fig,lh:{g:`Münzarten ${typen.map(x=>x[0]).join(", ")}`,s:"Anzahl der verschiedenen Münzarten"},tip1:"Ein Ergebnis ist eine Münzart, nicht eine einzelne Münze.",tip2:"Zählt die verschiedenen Sorten."}),
-  T(t2+vl(t2),"N",gn,{fig,lh:{g:`Ā := „Die Münze ist weniger als 50 ct wert“: ${G.map(([x,n])=>n+" × "+x[0]).join(", ")}`,s:"Anzahl der Münzen in Ā"},tip1:"Ā heißt: weniger als 50 ct.",tip2:"Zählt alle 20-ct- und 10-ct-Münzen."}),
-  T(t3+vl(t3),"N",gw,{fig,lh:{g:G.map(([x,n])=>n+" × "+x[0]).join(", ")+" (aus Aufgabe 2)",s:"Wert dieser Münzen",e:"€"},tip1:"Rechnet zuerst in Cent und dann in Euro um.",tip2:"100 ct = 1 €"})]}
+ const t1q=`Der Fuchs zieht blind eine Münze aus der Kassette und schaut, was für eine Münze es ist. Gebt die Ergebnismenge Ω an.`;
+ const t1=Sx(t1q+vl(t1q),MUENZ.map(x=>x[0]),typen.map(x=>x[0]),{fig,pre:"Ω = ",lh:{g:`Münzen ${typen.map((x,i)=>anz[i]+" × "+x[0]).join(", ")}`,s:"Ω"},tip1:"Ein Ergebnis ist eine Münzart, nicht jede einzelne Münze.",tip2:"Welche Münzarten liegen in der Kassette? Jede nur einmal."});
+ const g=pick([["50 ct","mindestens 50 ct wert","weniger als 50 ct wert",["höchstens 50 ct wert","mehr als 50 ct wert","eine Euromünze"]],["1 €","mindestens 1 € wert","weniger als 1 € wert",["höchstens 1 € wert","mehr als 1 € wert","eine Centmünze unter 50 ct"]],["20 ct","mehr als 20 ct wert","höchstens 20 ct wert",["weniger als 20 ct wert","mindestens 20 ct wert","eine Euromünze"]]]);
+ const t2q=`A := „Die Münze ist ${g[1]}“. Wie heißt das Gegenereignis Ā in Worten?`;
+ const t2=C(t2q+vl(t2q),[`Ā := „Die Münze ist ${g[2]}“`,...g[3].map(x=>`Ā := „Die Münze ist ${x}“`)],0,{fig,lh:{g:`A := „Die Münze ist ${g[1]}“`,s:"Ā in Worten"},tip1:"Ā tritt genau dann ein, wenn A nicht eintritt.",tip2:"Gegenpaare: „mindestens“ ↔ „weniger als“ · „mehr als“ ↔ „höchstens“."});
+ const werte=typen.map(x=>x[1]),mx=Math.max(...werte),mn=Math.min(...werte);
+ const ev=[[`„Die Münze ist weniger als 3 € wert“`,0],[`„Die Münze ist mehr wert als ${mx>=100?mx/100+" €":mx+" ct"}“`,1],[`„Die Münze ist mindestens ${mn>=100?mn/100+" €":mn+" ct"} wert“`,0]];
+ const absent=MUENZ.filter(x=>!typen.includes(x));if(absent.length)ev.push([`„Die Münze ist eine ${absent[0][0]}-Münze“`,1]);
+ const mid=typen.find(x=>x[1]!==mx);ev.push([`„Die Münze ist eine ${mid[0]}-Münze“`,2]);
+ const e=pick(ev);
+ const t3q=`B := ${e[0]}. Ist B sicher, unmöglich oder weder noch?`;
+ const t3=C(t3q,["sicher","unmöglich","weder noch"],e[1],{fig,shuf:false,lh:{g:`Ω = ${SETS(typen.map(x=>x[0]))}`,s:"sicher / unmöglich / weder noch"},tip1:"Sicher: tritt immer ein. Unmöglich: tritt nie ein.",tip2:"Prüft B mit jeder Münzart aus Ω."});
+ return [t1,t2,t3]}
 const MAKERS={trommel:mk_trommel,tafel:mk_tafel,becher:mk_becher,kasse:mk_kasse};
+
 
 
 /* ===== Szene ===== */
@@ -391,6 +431,21 @@ if(!reduce){
  [[280,95,150],[825,150,140]].forEach((p,i)=>glow(a1,p[0],p[1],p[2],i*1.1));
  const a2=layer();sparks(a2,140,690,230,1080,370,{size:1.2,far:1});
  const a3=layer();part(a3,[[600,360],[1060,360],[1060,700],[600,700]],"wobble 6s ease-in-out infinite",[830,700]);
+
+ const circ=(cx,cy,r,n)=>Array.from({length:n||48},(_,i)=>[cx+r*Math.cos(i/(n||48)*6.2832),cy+r*Math.sin(i/(n||48)*6.2832)]);
+ function mist(L,cx,cy,r){const c=cvs(L,[cx-r,cy-r,cx+r,cy+r]);const B=Array.from({length:7},(_,i)=>({a:i*0.9,sp:(i%2?1:-1)*(0.00012+Math.random()*0.00018),rr:.2+Math.random()*.45,s:.35+Math.random()*.3,h:i%3}));
+  LOOPS.push(t=>{if(c.width<4)c._r();const x=c.getContext("2d"),k=c.width/(2*r);x.clearRect(0,0,c.width,c.height);x.save();x.beginPath();x.arc(r*k,r*k,r*.93*k,0,7);x.clip();
+   B.forEach(b=>{const an=b.a+t*b.sp,X=(r+Math.cos(an)*r*b.rr)*k,Y=(r+Math.sin(an*1.3)*r*b.rr*.8)*k,R=r*b.s*k;const g=x.createRadialGradient(X,Y,0,X,Y,R);
+    const col=["255,255,255","215,190,255","190,225,255"][b.h];g.addColorStop(0,`rgba(${col},.5)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(X,Y,R,0,7);x.fill()});x.restore()})}
+ function twinkle(L,pts,cols){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),b=[Math.min(...xs)-6,Math.min(...ys)-6,Math.max(...xs)+6,Math.max(...ys)+6],c=cvs(L,b);
+  const P=pts.map((p,i)=>({x:p[0]-b[0],y:p[1]-b[1],c:cols[i%cols.length],ph:i*0.7}));
+  LOOPS.push(t=>{if(c.width<4)c._r();const x=c.getContext("2d"),k=c.width/(b[2]-b[0]);x.clearRect(0,0,c.width,c.height);
+   P.forEach((p,i)=>{const a=.25+.75*Math.pow(Math.max(0,Math.sin(t/260-p.ph)),4);const g=x.createRadialGradient(p.x*k,p.y*k,0,p.x*k,p.y*k,4.5*k);g.addColorStop(0,`rgba(${p.c},${a})`);g.addColorStop(1,`rgba(${p.c},0)`);x.fillStyle=g;x.beginPath();x.arc(p.x*k,p.y*k,4.5*k,0,7);x.fill()})})}
+
+ const a4=layer();
+ /* Lose in der Trommel rutschen leicht, Riesenrad-Lichter laufen im Kreis */
+ part(a4,[[655,470],[1035,470],[1035,655],[655,655]],"bob 2.6s ease-in-out infinite",[845,655],{"--y":"-0.35%","--r":".25deg"});
+ const a5=layer();twinkle(a5,circ(1020,262,74,22).filter(p=>p[1]>222&&p[0]<1068),["255,80,160","80,220,255","255,210,80","160,120,255"]);
  let lt=0;(function L(t){if(t-lt>33){lt=t;LOOPS.forEach(f=>f(t))}requestAnimationFrame(L)})(0);
 }
 
@@ -454,7 +509,7 @@ function openThing(id){if(!S.started){intro();return}if(S.escaped)return;
 function intro(){const has=ROOM>1&&(carry.rest||carry.fehler);
  showPanel(`<p class="label">Escape-Room Jahrmarkt – ${CFG.label}</p><h2 id="ptitle">${CFG.title}</h2><p>${CFG.intro}</p>
   <p>${CFG.where} sind <b>${N} Rätsel</b> versteckt. Zu jedem gehören <b>${PER} Aufgaben</b> – dann bekommt ihr eine Ziffer für den <b>${N}-stelligen Code</b>. Ihr habt <b>${MIN} Minuten</b>. Klickt auf Dinge im Bild – manche verraten euch auch etwas Nützliches!</p>
-  <p>Rechnet auf Papier. Gebt die Zahl ein und klickt die <b>Einheit</b> per Knopf durch, bis die richtige erscheint.</p>
+  <p>Bei manchen Aufgaben wählt ihr die richtige Antwort aus, bei anderen tippt ihr alle passenden Ergebnisse an – dann entsteht die Menge von selbst.</p>
   ${has?`<p>Aus dem letzten Raum bringt ihr <b>${fmt(carry.rest).replace("+","−")}</b> Restzeit und <b>${carry.fehler}</b> Fehlversuche mit.</p>`:""}
   <div class="row"><button class="btn" id="go">Los geht’s!</button></div>`);
  panel.querySelector(".close").hidden=true;$("#go").addEventListener("click",()=>{S.started=true;startTimer();closePanel()})}
@@ -462,11 +517,33 @@ function station(id){const st=S.st[id],info=ST[id];
  if(st.done){showPanel(`<h2 id="ptitle">${info.title}</h2><div class="fb good"><b class="t">Schon geschafft</b>Hier habt ihr die <b>${ORDER.indexOf(id)+1}. Ziffer: ${st.digit}</b> bekommen.</div><div class="row"><button class="btn" data-close>Weitersuchen</button></div>`);return}
  const t=st.ts[st.i];
  const head=`<div class="meta"><span class="label">${info.name} – Aufgabe ${st.i+1} von ${PER}</span><div class="sub">${st.ts.map((x,j)=>`<i class="${j<st.i?"ok":j===st.i?"on":""}">${j<st.i?"✓":j+1}</i>`).join("")}</div></div><h2 id="ptitle">${info.title}</h2>${st.i===0?`<p>${info.intro}</p>`:""}`;
+ if(t.dim==="C"||t.dim==="S")return stationSel(id,t,head);
  const ub=t.dim==="N"?"":`<button class="ubtn empty" id="ub" type="button" aria-label="Einheit wählen">Einheit <span class="ar">▸</span></button>`;
  showPanel(head+`<div class="card"><p class="q">${t.q}</p>${t.fig||""}</div><div class="answer"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="Zahl" aria-label="Antwort">${ub}<button class="btn" id="check">Prüfen</button>${t.dim==="N"?"":`<span class="uhint">Tippe auf den Einheiten-Knopf, bis die richtige Einheit erscheint.</span>`}</div><div id="fb" aria-live="polite"></div>`,"#ans");
  let ui=-1;const btn=$("#ub");
  if(btn)btn.addEventListener("click",()=>{if(btn.classList.contains("right"))return;ui=(ui+1)%ULIST.length;btn.classList.remove("empty");btn.innerHTML=`${ULIST[ui]} <span class="ar">▸</span>`});
  bind(t,()=>ui<0?null:ULIST[ui],()=>success(id))}
+/* ===== Auswahl- und Antipp-Aufgaben ===== */
+function SETS(a){return a.length?"{"+a.join("; ")+"}":"{ }"}
+const _unused_sets=a=>a.length?"{"+a.join("; ")+"}":"{ }";
+function stationSel(id,t,head){const isC=t.dim==="C";
+ const body=isC?`<div class="opts">${t.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${o}</button>`).join("")}</div>`
+  :`<p class="selhint">${t.hint||"Tippt alle passenden Ergebnisse an. Nochmal tippen nimmt sie wieder weg."}</p><div class="chips ${/^Ω/.test(t.pre||"")?"om":/^(Ā|B̄)/.test(t.pre||"")?"ab":""}${t.grid?" grid":""}" ${t.grid?`style="grid-template-columns:repeat(${t.grid},auto)"`:""}>${t.pool.map((o,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="false">${o}</button>`).join("")}</div><div class="setv" id="setv"></div><div class="row" style="justify-content:center"><button class="btn" id="check">Prüfen</button></div>`;
+ showPanel(head+`<div class="card"><p class="q">${t.q}</p>${t.fig||""}</div>${body}<div id="fb" aria-live="polite"></div>`,isC?".opt":".chip");
+ const done=()=>{beep(true);panel.querySelectorAll(".opt,.chip,#check").forEach(b=>b.disabled=true);success(id)};
+ if(isC){panel.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{if(b.disabled)return;const i=+b.dataset.i;
+   if(i===t.ans){b.classList.add("right");done()}else{b.classList.add("wrongo");setTimeout(()=>b.classList.remove("wrongo"),900);wrong(t,"Das passt nicht.")}}));return}
+ const sel=new Set(),cur=()=>t.pool.filter((_,i)=>sel.has(i)),upd=()=>{$("#setv").innerHTML=(t.pre||"")+SETS(cur())};upd();
+ panel.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle("on",sel.has(i));b.setAttribute("aria-pressed",sel.has(i));upd()}));
+ $("#check").addEventListener("click",()=>{const v=cur(),A=new Set(t.ans);
+  if(v.length===A.size&&v.every(x=>A.has(x)))return done();
+  const fehlt=t.ans.filter(x=>!v.includes(x)).length,zuviel=v.filter(x=>!A.has(x)).length;
+  wrong(t,zuviel&&fehlt?"Da ist etwas zu viel und es fehlt auch noch etwas.":zuviel?"Da ist mindestens ein Ergebnis zu viel.":"Es fehlt noch mindestens ein Ergebnis.")})}
+
+function mix(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function C(q,opts,ri,o){const ord=o&&o.shuf===false?opts.map((x,i)=>i):mix(opts.map((x,i)=>i));return T(q,"C",ord.indexOf(ri),Object.assign({opts:ord.map(i=>opts[i])},o||{}))}
+function Sx(q,pool,ans,o){const t=T(q,"S",0,Object.assign({pool},o||{}));t.ans=ans;return t}
+
 /* Zahl lesen: Komma oder Punkt, Leerzeichen und Tausenderpunkte erlaubt */
 function parseNum(s){s=String(s).trim().replace(/[\s ]+/g,"").replace(/[−–]/g,"-");
  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");
@@ -531,6 +608,7 @@ function plan(){if(!S.started){intro();return}
 const LH_H=1428710757,lhHash=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h};
 let LHOK=false;try{LHOK=sessionStorage.getItem("lh-ok")==="1"}catch(e){}
 function lhErg(t){const l=t.lh;let v;
+ if(t.dim==="C")return t.opts[t.ans];if(t.dim==="S")return (t.pre||"")+SETS(t.ans);
  if(l.e==="€")v=(+t.ans).toFixed(2).replace(".",",")+" €";else if(l.u)v=de(t.ans/UNITS[l.u][1])+" "+l.u;else v=de(t.ans)+(l.e?" "+l.e:"");
  return (t.tol?"≈ ":"")+v+(t.tol?' <span style="font-weight:400;opacity:.8">('+(t.dim==="L"?"Messwert, ±1 mm zählt":"aus den Messwerten, kleine Abweichungen zählen")+')</span>':"")}
 function lehrerHilfe(){

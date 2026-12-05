@@ -176,6 +176,17 @@ footer{color:var(--muted);text-align:right;font-size:.85rem;padding-top:4px}
 .frc{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 .15em}.frc span:first-child{border-bottom:2px solid currentColor;padding:0 .15em}
 .shine{left:92%!important;top:42%!important}
 .tafeltext .t1{font-size:28px!important;margin-bottom:4px!important}
+
+.opts{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.opt{font:inherit;font-weight:700;text-align:left;padding:12px 16px;border-radius:12px;border:2px solid var(--gold,#e8b23a);background:#1a0f06;color:#fbf3e4;cursor:pointer;line-height:1.35}
+.opt:hover:not(:disabled){background:#2c1a0b}.opt.right{border-color:#5ee6a0;background:#123222}.opt.wrongo{border-color:#ff6b6b;background:#3a1414}
+.selhint{margin:10px 0 4px;opacity:.85;text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.chip{min-width:52px;padding:10px 12px;font:inherit;font-weight:800;font-size:1.05rem;border-radius:10px;border:2px solid #1565C0;background:#fff;color:#1565C0;cursor:pointer}
+.chip.on{background:#C2410C;border-color:#C2410C;color:#fff}.chips.om .chip.on{background:#1565C0;border-color:#1565C0}.chips.ab .chip.on{background:#555;border-color:#555}
+.chips.grid{display:grid;gap:5px}.chips.grid .chip{min-width:0;padding:7px 8px;font-size:.92rem}
+.setv{text-align:center;font-weight:800;font-size:1.25rem;margin:8px 0;color:#ffd36b;min-height:1.5em}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(var(--y)) rotate(var(--r))}}@keyframes radsway{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg)}}
 </style>
 </head>
 <body>
@@ -273,7 +284,7 @@ const CFG={
  winText:"Klack! Das Vorhängeschloss springt auf, die Kette rasselt zu Boden – durch den Vorhang leuchtet schon die Würfelbude. Weiter geht es bald in Raum 4.",
  st:[
   {id:"rad",name:"Großes Glücksrad",title:"Das große Glücksrad",found:"Hinter dem Zeiger klemmt ein Plättchen mit einer Ziffer",intro:"Der Fuchs gibt dem Rad einen Schubs. Es dreht und dreht …"},
-  {id:"tafel",name:"Preistafel",title:"Die Preistafel",found:"Unter der Tafel klebt ein Kreidestück mit einer eingeritzten Ziffer",intro:"An der Tafel stehen die Preise der Bude. Die Gewinnchancen findet ihr am großen Rad."},
+  {id:"tafel",name:"Tombola-Tafel",title:"Die Tombola-Tafel",found:"Unter der Tafel klebt ein Kreidestück mit einer eingeritzten Ziffer",intro:"An der Tafel steht, was in der Lostrommel der Tombola steckt. Alle Lose sind gut gemischt."},
   {id:"karten",name:"Kartentisch",title:"Der Kartentisch",found:"Unter dem Kartenstapel liegt ein Zettel mit einer Ziffer",intro:"Auf dem grünen Tisch liegen offene Karten. Der Rest des Skatblatts liegt gut gemischt im Stapel."},
   {id:"wuerfel",name:"Spezialwürfel",title:"Der Spezialwürfel des Fuchses",found:"In den Holzwürfel ist auf der Unterseite eine Ziffer eingebrannt",intro:"Der große Holzwürfel ist kein normaler Würfel. Auf seinen Seiten stehen manche Zahlen doppelt oder dreifach."}],
  hint:{
@@ -294,7 +305,7 @@ const CFG={
   baelle:["Bälle und Dosen","Kleingewinne für die silbernen Felder. Keine Ziffer."],
   laterne:["Die Laterne","Die Laterne flackert gemütlich. Hier ist nichts versteckt."]},
  hot:[["ausgang",1385,210,1671,640,"Ausgang mit Kettenschloss"],
-  ["rad",100,140,545,720,"Großes Glücksrad"],["tafel",568,175,1012,462,"Preistafel"],["karten",850,700,1290,905,"Kartentisch"],["wuerfel",1280,630,1480,815,"Holzwürfel"],
+  ["rad",100,140,545,720,"Großes Glücksrad"],["tafel",568,175,1012,462,"Tombola-Tafel"],["karten",850,700,1290,905,"Kartentisch"],["wuerfel",1280,630,1480,815,"Holzwürfel"],
   ["notiz",650,470,775,575,"Notizzettel an der Kasse"],["fuchs",875,420,1045,625,"Plüschfuchs"],
   ["teddy",1068,150,1200,288,"Teddy"],["elefant",1195,145,1350,288,"Elefant"],["einhorn",1042,285,1150,422,"Einhorn"],["waschbaer",1150,290,1262,420,"Waschbär"],["lama",1268,290,1370,422,"Lama"],
   ["baelle",1045,448,1240,545,"Bälle und Dosen"],["laterne",800,460,872,600,"Laterne"]],
@@ -312,7 +323,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a
 const vl=t=>` <button type="button" class="vlk" aria-label="Vorlesen" onclick="try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(this.dataset.t);u.lang='de-DE';u.rate=.92;speechSynthesis.speak(u)}catch(e){}" data-t="${t.replace(/<[^>]+>/g,"").replace(/"/g,"&quot;").replace(/%/g," Prozent").replace(/≈/g,"ungefähr")}">🔊</button>`;
 const PZ=" <i>(nur die Zahl, in Prozent)</i>";
 
-/* ===== Aufgaben Raum 3 (Niveau: über Trainer-Runde 3, mehrschrittig, Werte aus dem Bild) ===== */
+/* ===== Aufgaben Raum 3 (Woche 3: Z1 Laplace erkennen · Z2 Laplace-Wahrscheinlichkeiten · Z3 Gegenereignis · Z4 Sachaufgaben) ===== */
 const FR=(a,b)=>`<span class="frc"><span>${a}</span><span>${b}</span></span>`;
 let RAD=null;
 function verteile(n,k,frei){const out=[];for(let i=0;i<k;i++)out.push(frei[Math.round(i*frei.length/k)]);return out}
@@ -320,36 +331,37 @@ function mk_rad(){let n,g,s;
  do{n=pick([20,25]);g=pick([2,3]);s=pick([3,4,5]);}while(n===20?15*(g+s)>=100:12*(g+s)>=100);
  const alle=Array.from({length:n},(_,i)=>i),G=verteile(n,g,alle),rest=alle.filter(i=>!G.includes(i)),Sv=verteile(n,s,rest);
  const f=alle.map(i=>G.includes(i)?"g":Sv.includes(i)?"s":"w");RAD={n,g,s,f};
- const ph=g*100/n,pn=100-(g+s)*100/n,erw=300*(g+s)/n,weniger=100-erw;
+ const ph=g*100/n,pn=100-(g+s)*100/n;
  const t1=`Alle Felder des großen Rads sind gleich groß. Goldene Felder bringen den Hauptgewinn. Wie groß ist die Wahrscheinlichkeit für einen Hauptgewinn?`;
- const t2=`Silberne Felder bringen einen Kleingewinn, weiße Felder sind Nieten. Wie groß ist die Wahrscheinlichkeit für eine Niete?`;
- const t3=`Über dem Rad hing früher ein Schild: „Bei uns gewinnt jede 3. Drehung!“ Heute Abend wird 300-mal gedreht. Wie viele Gewinne (Haupt- und Kleingewinne) gibt es ungefähr weniger, als das Schild verspricht?`;
+ const t2=`Der Fuchs sagt: „Das Rad hat drei Farben: gold, silber und weiß. Also ist P(gold) = 1/3!“ Was stimmt?`;
+ const t3=`Silberne Felder bringen einen Kleingewinn, weiße Felder sind Nieten. Wie groß ist die Wahrscheinlichkeit für eine Niete?`;
  return [T(t1+vl(t1)+PZ,"N",ph,{lh:{g:`${n} Felder, ${g} gold`,s:"P(Hauptgewinn) in Prozent",e:"%"},tip1:"Zählt alle Felder und die goldenen Felder. P = günstige durch mögliche.",tip2:`P = ${FR(g,n)}. Erweitert auf Hundertstel.`}),
-  T(t2+vl(t2)+PZ,"N",pn,{lh:{g:`${n} Felder: ${g} gold, ${s} silber, ${n-g-s} weiß`,s:"P(Niete) in Prozent",e:"%"},tip1:"Zählt die weißen Felder – oder rechnet mit dem Gegenereignis „Gewinn“.",tip2:`P(Gewinn) = ${FR(g+s,n)}. P(Niete) = 100 % − P(Gewinn).`}),
-  T(t3+vl(t3),"N",weniger,{lh:{g:`300 Drehungen, P(Gewinn) = ${FR(g+s,n)} = ${(g+s)*100/n} %, Schild: jede 3. Drehung`,s:"Unterschied zum Versprechen"},tip1:"Wie viele Gewinne verspricht das Schild bei 300 Drehungen? Wie viele erwartet ihr wirklich?",tip2:`Versprochen: 300 : 3 = 100. Erwartet: ${(g+s)*100/n} % von 300.`})]}
+  C(t2.replace("1/3",FR(1,3))+vl(t2.replace("1/3","ein Drittel")),[`Falsch: Gleich wahrscheinlich sind die ${n} Felder, nicht die Farben. P(gold) = ${FR(g,n)}.`,`Richtig, denn es gibt drei Farben.`,`Falsch: P(gold) = ${FR(1,n)}, weil das Rad ${n} Felder hat.`,`Falsch: P(gold) = ${FR(g,3)}, weil es ${g} goldene Felder und 3 Farben gibt.`],0,{lh:{g:`${n} gleich große Felder, ${g} gold`,s:"Fuchs-Falle Laplace"},tip1:"Laplace: Welche Ergebnisse sind wirklich gleich wahrscheinlich – die Felder oder die Farben?",tip2:"Es gibt viel mehr weiße als goldene Felder. Können die Farben dann gleich wahrscheinlich sein?"}),
+  T(t3+vl(t3)+PZ,"N",pn,{lh:{g:`${n} Felder: ${g} gold, ${s} silber, ${n-g-s} weiß`,s:"P(Niete) in Prozent",e:"%"},tip1:"Zählt die weißen Felder – oder rechnet mit dem Gegenereignis „Gewinn“.",tip2:`P(Gewinn) = ${FR(g+s,n)}. P(Niete) = 100 % − P(Gewinn).`})]}
 let TAFEL=null;
-function mk_tafel(){const {n,g,s}=RAD;let N,pr,wh,wk,k;
- for(;;){N=pick([200,400,500]);pr=pick([2,3]);wh=pick([10,12,15]);wk=pick([2,3,4]);k=g*pick([2,3,4]);
-  const eh=N*g/n,ek=N*s/n;if(Number.isInteger(eh)&&Number.isInteger(ek)&&N*pr-eh*wh-ek*wk>0)break;}
- TAFEL={N,pr,wh,wk};const eh=N*g/n,ek=N*s/n,rest=N*pr-eh*wh-ek*wk,rueck=k*n/g;
- const t1=`Am Wochenende wird ${N}-mal gedreht. Wie viele Hauptgewinne muss der Budenbesitzer ungefähr bereithalten?`;
- const t2=`Wie viel Euro bleiben dem Budenbesitzer bei ${N} Drehungen ungefähr übrig, wenn er von den Einnahmen den Wert aller Haupt- und Kleingewinne abzieht?`;
- const t3=`Mia sammelt Plüschtiere. Wie oft muss sie ungefähr drehen, damit sie ${k} Hauptgewinne erwarten kann?`;
- return [T(t1+vl(t1),"N",eh,{lh:{g:`n = ${N}, P(Hauptgewinn) = ${FR(g,n)}`,s:"erwartete Anzahl Hauptgewinne"},tip1:"Die Wahrscheinlichkeit für einen Hauptgewinn kennt ihr vom großen Rad. Erwartete Anzahl ≈ n · P.",tip2:`${FR(g,n)} · ${N}`}),
-  T(t2+vl(t2),"N",rest,{lh:{g:`Einnahmen ${N} · ${pr} € = ${N*pr} €, Hauptgewinne ${eh} · ${wh} €, Kleingewinne ${ek} · ${wk} €`,s:"Rest in Euro",e:"€"},tip1:"Rechnet die Einnahmen aus. Dann die erwartete Anzahl der Haupt- und Kleingewinne und ihren Wert.",tip2:`Kleingewinne: ${FR(s,n)} · ${N} = ${ek}. Einnahmen − Wert der Hauptgewinne − Wert der Kleingewinne.`}),
-  T(t3+vl(t3),"N",rueck,{lh:{g:`P(Hauptgewinn) = ${FR(g,n)}, gewünscht ${k} Hauptgewinne`,s:"Anzahl der Drehungen"},tip1:"Rückwärts rechnen: Bei wie vielen Drehungen gibt es einen Hauptgewinn?",tip2:`Jede ${n/g}. Drehung bringt ungefähr einen Hauptgewinn${Number.isInteger(n/g)?"":" – rechnet "+k+" : "+FR(g,n)}.`})]}
+function mk_tafel(){let N,Hp,K,z;
+ for(;;){N=pick([200,300,400,500]);Hp=N/pick([20,25,50]);K=N/pick([5,10]);z=pick([2,3,4]);if(Number.isInteger(Hp)&&Number.isInteger(K)&&(Hp+K)*100/N!==z*10)break;}
+ TAFEL={N,Hp,K};const pG=(Hp+K)*100/N,pH=Hp*100/N,ziel=N/4;
+ const t1q=`Lest die Tombola an der Tafel. Wie groß ist die Wahrscheinlichkeit, mit einem Los überhaupt etwas zu gewinnen?`;
+ const t2q=`Am Nachbarstand dreht sich ein Glücksrad mit 10 gleich großen Feldern, davon ${z} Gewinnfelder. Wo ist die Chance auf einen Gewinn größer?`;
+ const t3q=`Der Budenbesitzer möchte, dass genau jedes vierte Los gewinnt. Wie viele Gewinnlose (Haupt- und Kleinpreise zusammen) braucht er dann bei ${N} Losen?`;
+ const gr=pG>z*10?0:1;
+ return [T(t1q+vl(t1q)+PZ,"N",pG,{lh:{g:`${N} Lose: ${Hp} Hauptpreise, ${K} Kleinpreise`,s:"P(Gewinn) in Prozent",e:"%"},tip1:"Günstig sind alle Lose mit Haupt- ODER Kleinpreis.",tip2:`P(Gewinn) = ${FR(Hp+K,N)}. Kürzt oder erweitert auf Hundertstel.`}),
+  C(t2q+vl(t2q),["bei der Tombola","am Glücksrad","bei der Tombola, weil es dort viel mehr Gewinne gibt","Die Chancen sind gleich groß."],gr===0?0:1,{lh:{g:`Tombola ${FR(Hp+K,N)} = ${de(pG)} %, Rad ${FR(z,10)} = ${z*10} %`,s:"größere Chance"},tip1:"Vergleicht die Wahrscheinlichkeiten in Prozent – nicht die Anzahl der Gewinne.",tip2:`Rad: ${FR(z,10)} = ${z*10} %.`}),
+  T(t3q+vl(t3q),"N",ziel,{lh:{g:`${N} Lose, P(Gewinn) soll ${FR(1,4)} = 25 % sein`,s:"Anzahl der Gewinnlose"},tip1:"Jedes vierte Los heißt: P(Gewinn) = 25 %.",tip2:`${FR("x",N)} = ${FR(1,4)}`})]}
 const FARB=[["Kreuz","♣","#111"],["Pik","♠","#111"],["Herz","♥","#C62828"],["Karo","♦","#C62828"]],WERT=["7","8","9","10","B","D","K","A"];
 let KARTEN=null;
-function mk_karten(){const deck=[];FARB.forEach((f,i)=>WERT.forEach(w=>deck.push([i,w])));const offen=shuffle(deck).slice(0,7);KARTEN=offen;
- const herz=offen.filter(c=>c[0]===2).length,ass=offen.filter(c=>c[1]==="A").length,rot=offen.filter(c=>c[0]>=2).length;
- const pH=(8-herz)*4,pA=(4-ass)*4,pKR=100-(16-rot)*4;
+function mk_karten(){const deck=[];FARB.forEach((f,i)=>WERT.forEach(w=>deck.push([i,w])));let offen,ass;
+ do{offen=shuffle(deck).slice(0,7);ass=offen.filter(c=>c[1]==="A").length}while(ass<1||ass>2);KARTEN=offen;
+ const herz=offen.filter(c=>c[0]===2).length,rot=offen.filter(c=>c[0]>=2).length;
+ const pH=(8-herz)*4,pKR=100-(16-rot)*4;
  const fig=`<div style="display:flex;justify-content:center">${kartenSvg(offen,0)}</div>`;
  const t1=`Der Fuchs hat aus seinem Skatblatt mit 32 Karten schon 7 Karten gezogen. Sie liegen offen auf dem Tisch. Die nächste Karte wird aus dem gemischten Stapel gezogen. Wie groß ist die Wahrscheinlichkeit für eine Herzkarte?`;
- const t2=`Wie groß ist die Wahrscheinlichkeit, dass die nächste Karte ein Ass ist?`;
+ const t2=`Welcher Bruch gibt die Wahrscheinlichkeit an, dass die nächste Karte ein Ass ist?`;
  const t3=`Wie groß ist die Wahrscheinlichkeit, dass die nächste Karte keine rote Karte ist?`;
  const lg=`noch 25 Karten im Stapel`;
  return [T(t1+vl(t1)+PZ,"N",pH,{fig,lh:{g:`${lg}, davon ${8-herz} Herz`,s:"P(Herz) in Prozent",e:"%"},tip1:"Wie viele Karten sind noch im Stapel? Wie viele Herzkarten sind schon weg?",tip2:`Im Stapel sind 32 − 7 = 25 Karten. Jede Karte hat ${FR(1,25)} = 4 %.`}),
-  T(t2+vl(t2)+PZ,"N",pA,{fig,lh:{g:`${lg}, davon ${4-ass} Asse`,s:"P(Ass) in Prozent",e:"%"},tip1:"Es gibt 4 Asse im Skatblatt. Wie viele liegen schon auf dem Tisch?",tip2:`${4-ass} Asse von 25 Karten.`}),
+  C(t2,[`P(Ass) = ${FR(4-ass,25)}`,`P(Ass) = ${FR(4,32)}`,`P(Ass) = ${FR(4-ass,32)}`,`P(Ass) = ${FR(4,25)}`],0,{fig,lh:{g:`${lg}, davon ${4-ass} Asse`,s:"P(Ass)"},tip1:"Möglich sind nur noch die Karten im Stapel. Wie viele sind das?",tip2:`Es gibt 4 Asse. ${ass===1?"Eins liegt":ass+" liegen"} schon auf dem Tisch.`}),
   T(t3+vl(t3)+PZ,"N",pKR,{fig,lh:{g:`${lg}, davon ${16-rot} rote Karten`,s:"P(keine rote Karte) in Prozent",e:"%"},tip1:"Rote Karten sind Herz und Karo. Rechnet zuerst P(rote Karte), dann das Gegenereignis.",tip2:`Rote Karten im Stapel: 16 − ${rot} = ${16-rot}. P(rot) = ${FR(16-rot,25)}.`})]}
 function kartenSvg(offen,gross){const w=gross?46:60,h=gross?64:84,g=gross?6:4;let s=`<svg viewBox="0 0 ${offen.length*(w+g)} ${h+4}" width="${offen.length*(w+g)}" height="${h+4}" role="img" aria-label="offene Karten">`;
  offen.forEach((c,i)=>{const x=i*(w+g)+1,f=FARB[c[0]];s+=`<rect x="${x}" y="1" width="${w}" height="${h}" rx="5" fill="#fff" stroke="#555" stroke-width="1.4"/><text x="${x+w/2}" y="${h*.36}" font-size="${h*.26}" font-weight="700" text-anchor="middle" font-family="Arial" fill="${f[2]}">${c[1]}</text><text x="${x+w/2}" y="${h*.8}" font-size="${h*.34}" text-anchor="middle" fill="${f[2]}">${f[1]}</text>`;});return s+`</svg>`}
@@ -358,16 +370,17 @@ let WUERFEL=null;
 function netzSvg(z){const q=46,pos=[[1,0],[0,1],[1,1],[2,1],[3,1],[1,2]];let s=`<svg viewBox="0 0 ${4*q+4} ${3*q+4}" width="${4*q+4}" height="${3*q+4}" role="img" aria-label="Würfelnetz">`;
  pos.forEach((p,i)=>{s+=`<rect x="${p[0]*q+2}" y="${p[1]*q+2}" width="${q}" height="${q}" fill="#f3d9a4" stroke="#6b4a1e" stroke-width="2"/><text x="${p[0]*q+2+q/2}" y="${p[1]*q+2+q*.68}" font-size="${q*.55}" font-weight="700" text-anchor="middle" font-family="Arial" fill="#3a2108">${z[i]}</text>`});return s+`</svg>`}
 function mk_wuerfel(){const W0=pick(WSETS),z=shuffle(W0.z);WUERFEL={z,c:W0.c};
- const anz=z.filter(x=>x===W0.c).length,pz=Math.round(anz*100/6),ge=z.filter(W0.ef).length,pe=Math.round(ge*100/6),kein=300*(6-anz)/6;
+ const anz=z.filter(x=>x===W0.c).length,pz=Math.round(anz*100/6),verschieden=new Set(z).size,kein=300*(6-anz)/6;
  const fig=`<div style="display:flex;justify-content:center">${netzSvg(z)}</div>`;
- const t1=`Unter dem Holzwürfel liegt sein Netz. Der Fuchs würfelt einmal. Wie groß ist die Wahrscheinlichkeit für die Augenzahl ${W0.c}?`;
- const t2=`Wie groß ist die Wahrscheinlichkeit für das Ereignis „${W0.e}“?`;
+ const t1=`Unter dem Holzwürfel liegt sein Netz. Der Fuchs würfelt und schaut auf die Augenzahl. Ist das ein Laplace-Experiment?`;
+ const t2=`Wie groß ist die Wahrscheinlichkeit für die Augenzahl ${W0.c}?`;
  const t3=`Der Fuchs würfelt 300-mal. Wie oft fällt ungefähr keine ${W0.c}?`;
  const RP=" <i>(nur die Zahl, in Prozent, auf ganze Prozent gerundet)</i>";
- return [T(t1+vl(t1)+RP,"N",pz,{fig,tol:.5,lh:{g:`Seiten ${z.join(", ")}`,s:`P(${W0.c}) in Prozent`,e:"%"},tip1:"Der Würfel hat 6 gleich wahrscheinliche Seiten. Zählt die Seiten, nicht die verschiedenen Zahlen!",tip2:`${anz} von 6 Seiten zeigen die ${W0.c}.`}),
-  T(t2+vl(t2)+RP,"N",pe,{fig,tol:.5,lh:{g:`Seiten ${z.join(", ")}`,s:`P(${W0.e}) in Prozent`,e:"%"},tip1:"Zählt alle Seiten, auf denen das Ereignis eintritt – auch doppelte Zahlen.",tip2:`${ge} von 6 Seiten.`}),
+ return [C(t1+vl(t1),["Nein – die 6 Seiten sind gleich wahrscheinlich, die Augenzahlen aber nicht, weil manche Zahlen mehrmals vorkommen.",`Ja – es gibt ${verschieden} verschiedene Augenzahlen, jede hat P = ${FR(1,verschieden)}.`,`Ja – jede Augenzahl hat P = ${FR(1,6)}, weil der Würfel 6 Seiten hat.`,"Nein – weil der Würfel aus Holz ist."],0,{fig,lh:{g:`Seiten ${z.join(", ")}`,s:"kein Laplace-Experiment (Augenzahlen)"},tip1:"Laplace heißt: Alle Ergebnisse sind gleich wahrscheinlich. Die Ergebnisse sind hier die Augenzahlen.",tip2:`Wie viele Seiten zeigen die ${W0.c}, wie viele die ${z.find(x=>x!==W0.c)}?`}),
+  T(t2+vl(t2)+RP,"N",pz,{fig,tol:.5,lh:{g:`Seiten ${z.join(", ")}`,s:`P(${W0.c}) in Prozent`,e:"%"},tip1:"Gleich wahrscheinlich sind die 6 Seiten. Zählt die Seiten mit dieser Zahl!",tip2:`${anz} von 6 Seiten zeigen die ${W0.c}.`}),
   T(t3+vl(t3),"N",kein,{fig,lh:{g:`300 Würfe, P(keine ${W0.c}) = ${FR(6-anz,6)}`,s:`erwartete Anzahl „keine ${W0.c}“`},tip1:`Achtung, Falle: Es ist nicht ${FR(5,6)}! Wie viele Seiten zeigen keine ${W0.c}?`,tip2:`P(keine ${W0.c}) = ${FR(6-anz,6)}. Erwartete Anzahl ≈ 300 · P.`})]}
 const MAKERS={rad:mk_rad,tafel:mk_tafel,karten:mk_karten,wuerfel:mk_wuerfel};
+
 
 
 
@@ -416,6 +429,23 @@ if(!reduce){
  /* Glühbirnen funkeln, Riesenrad leuchtet, Wasser glitzert */
  [[45,20],[130,48],[262,78],[440,112],[590,135],[718,148],[848,152],[975,148],[1085,135],[1222,118],[1355,92],[1538,50],[1632,22],[1525,148],[30,215],[25,325],[15,440],[28,570],[40,690],[1452,232],[1455,300]].forEach((p,i)=>glow(a1,p[0],p[1],34,(i*0.37)%2.3));
  glow(a1,842,545,90,0.4);glow(a1,1560,420,130,1.1);
+
+ const circ=(cx,cy,r,n)=>Array.from({length:n||48},(_,i)=>[cx+r*Math.cos(i/(n||48)*6.2832),cy+r*Math.sin(i/(n||48)*6.2832)]);
+ function mist(L,cx,cy,r){const c=cvs(L,[cx-r,cy-r,cx+r,cy+r]);const B=Array.from({length:7},(_,i)=>({a:i*0.9,sp:(i%2?1:-1)*(0.00012+Math.random()*0.00018),rr:.2+Math.random()*.45,s:.35+Math.random()*.3,h:i%3}));
+  LOOPS.push(t=>{if(c.width<4)c._r();const x=c.getContext("2d"),k=c.width/(2*r);x.clearRect(0,0,c.width,c.height);x.save();x.beginPath();x.arc(r*k,r*k,r*.93*k,0,7);x.clip();
+   B.forEach(b=>{const an=b.a+t*b.sp,X=(r+Math.cos(an)*r*b.rr)*k,Y=(r+Math.sin(an*1.3)*r*b.rr*.8)*k,R=r*b.s*k;const g=x.createRadialGradient(X,Y,0,X,Y,R);
+    const col=["255,255,255","215,190,255","190,225,255"][b.h];g.addColorStop(0,`rgba(${col},.5)`);g.addColorStop(1,`rgba(${col},0)`);x.fillStyle=g;x.beginPath();x.arc(X,Y,R,0,7);x.fill()});x.restore()})}
+ function twinkle(L,pts,cols){const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),b=[Math.min(...xs)-6,Math.min(...ys)-6,Math.max(...xs)+6,Math.max(...ys)+6],c=cvs(L,b);
+  const P=pts.map((p,i)=>({x:p[0]-b[0],y:p[1]-b[1],c:cols[i%cols.length],ph:i*0.7}));
+  LOOPS.push(t=>{if(c.width<4)c._r();const x=c.getContext("2d"),k=c.width/(b[2]-b[0]);x.clearRect(0,0,c.width,c.height);
+   P.forEach((p,i)=>{const a=.25+.75*Math.pow(Math.max(0,Math.sin(t/260-p.ph)),4);const g=x.createRadialGradient(p.x*k,p.y*k,0,p.x*k,p.y*k,4.5*k);g.addColorStop(0,`rgba(${p.c},${a})`);g.addColorStop(1,`rgba(${p.c},0)`);x.fillStyle=g;x.beginPath();x.arc(p.x*k,p.y*k,4.5*k,0,7);x.fill()})})}
+
+ const a4=layer();
+ /* Glücksrad pendelt nach, Vorhang bewegt sich, Lichter draußen funkeln */
+ const rs=document.createElement("style");rs.textContent=".radov svg{animation:radsway 7s ease-in-out infinite;transform-origin:50% 50%}.radov.spin svg{animation:none}";document.head.appendChild(rs);
+ part(a4,[[1388,95],[1470,95],[1478,645],[1392,645]],"sway 6s ease-in-out infinite",[1430,95],{"--r":".6deg"});
+ part(a4,[[1590,40],[1672,40],[1672,700],[1600,700]],"sway 7s ease-in-out -2s infinite",[1630,40],{"--r":".5deg"});
+ const a5=layer();sparks(a5,90,1460,200,1600,560,{size:1.1,far:1});
  let lt=0;(function L(t){if(t-lt>33){lt=t;LOOPS.forEach(f=>f(t))}requestAnimationFrame(L)})(0);
 }
 
@@ -452,7 +482,7 @@ let S;
 function newState(){const st={};ORDER.forEach((k,i)=>st[k]={done:false,ts:MAKERS[k](),i:0,digit:i===0?1+rand(9):rand(10)});
  return {started:false,seconds:MIN*60+carry.rest,timerOn:true,sound:true,mistakes:carry.fehler,escaped:false,code:"",st}}
 const keysGot=()=>ORDER.filter(k=>S.st[k].done).length;
-function tafelText(){const d=$("#tafeltext");if(d&&TAFEL)d.innerHTML=`<div class="t1">Preise</div><div>1 Drehung: ${TAFEL.pr} €</div><div><span class="gd">●</span> gold: Hauptgewinn (Wert ${TAFEL.wh} €)</div><div><span class="sv">●</span> silber: Kleingewinn (Wert ${TAFEL.wk} €)</div><div>○ weiß: Niete</div>`;
+function tafelText(){const d=$("#tafeltext");if(d&&TAFEL)d.innerHTML=`<div class="t1">Tombola</div><div>${TAFEL.N} Lose in der Trommel</div><div><span class="gd">●</span> ${TAFEL.Hp} Hauptpreise</div><div><span class="sv">●</span> ${TAFEL.K} Kleinpreise</div><div>○ Rest: Nieten</div>`;
  const r=$("#radov");if(r&&RAD){const n=RAD.n,R=100;let p="";RAD.f.forEach((t,i)=>{const a0=(-90-180/n+i*360/n)*Math.PI/180,a1=(-90-180/n+(i+1)*360/n)*Math.PI/180;
    p+=`<path d="M0 0 L${(R*Math.cos(a0)).toFixed(2)} ${(R*Math.sin(a0)).toFixed(2)} A${R} ${R} 0 0 1 ${(R*Math.cos(a1)).toFixed(2)} ${(R*Math.sin(a1)).toFixed(2)} Z" fill="${t==="g"?"url(#gG)":t==="s"?"url(#gS)":(i%2?"#fbf6ea":"#ffffff")}" stroke="#7a5530" stroke-width=".7"/>`});
   r.innerHTML=`<svg viewBox="-101 -101 202 202" width="100%" height="100%"><defs><radialGradient id="gG"><stop offset="0" stop-color="#ffe082"/><stop offset="1" stop-color="#e0a800"/></radialGradient><radialGradient id="gS"><stop offset="0" stop-color="#f4f6f8"/><stop offset="1" stop-color="#9aa3ad"/></radialGradient></defs><g id="radg">${p}</g><circle r="9" fill="#6d4c2f" stroke="#3e2a16" stroke-width="2"/><circle r="3" fill="#e8b23a"/></svg>`;}
@@ -488,7 +518,7 @@ function openThing(id){if(!S.started){intro();return}if(S.escaped)return;
 function intro(){const has=ROOM>1&&(carry.rest||carry.fehler);
  showPanel(`<p class="label">Escape-Room Jahrmarkt – ${CFG.label}</p><h2 id="ptitle">${CFG.title}</h2><p>${CFG.intro}</p>
   <p>${CFG.where} sind <b>${N} Rätsel</b> versteckt. Zu jedem gehören <b>${PER} Aufgaben</b> – dann bekommt ihr eine Ziffer für den <b>${N}-stelligen Code</b>. Ihr habt <b>${MIN} Minuten</b>. Klickt auf Dinge im Bild – manche verraten euch auch etwas Nützliches!</p>
-  <p>Rechnet auf Papier. Gebt die Zahl ein und klickt die <b>Einheit</b> per Knopf durch, bis die richtige erscheint.</p>
+  <p>Rechnet auf Papier. Manche Antworten gebt ihr als Zahl ein, bei anderen wählt ihr die richtige Antwort aus oder tippt Ergebnisse an.</p>
   ${has?`<p>Aus dem letzten Raum bringt ihr <b>${fmt(carry.rest).replace("+","−")}</b> Restzeit und <b>${carry.fehler}</b> Fehlversuche mit.</p>`:""}
   <div class="row"><button class="btn" id="go">Los geht’s!</button></div>`);
  panel.querySelector(".close").hidden=true;$("#go").addEventListener("click",()=>{S.started=true;startTimer();closePanel()})}
@@ -496,11 +526,33 @@ function station(id){const st=S.st[id],info=ST[id];if(id==="rad"&&st.i===0&&!st.
  if(st.done){showPanel(`<h2 id="ptitle">${info.title}</h2><div class="fb good"><b class="t">Schon geschafft</b>Hier habt ihr die <b>${ORDER.indexOf(id)+1}. Ziffer: ${st.digit}</b> bekommen.</div><div class="row"><button class="btn" data-close>Weitersuchen</button></div>`);return}
  const t=st.ts[st.i];
  const head=`<div class="meta"><span class="label">${info.name} – Aufgabe ${st.i+1} von ${PER}</span><div class="sub">${st.ts.map((x,j)=>`<i class="${j<st.i?"ok":j===st.i?"on":""}">${j<st.i?"✓":j+1}</i>`).join("")}</div></div><h2 id="ptitle">${info.title}</h2>${st.i===0?`<p>${info.intro}</p>`:""}`;
+ if(t.dim==="C"||t.dim==="S")return stationSel(id,t,head);
  const ub=t.dim==="N"?"":`<button class="ubtn empty" id="ub" type="button" aria-label="Einheit wählen">Einheit <span class="ar">▸</span></button>`;
  showPanel(head+`<div class="card"><p class="q">${t.q}</p>${t.fig||""}</div><div class="answer"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="Zahl" aria-label="Antwort">${ub}<button class="btn" id="check">Prüfen</button>${t.dim==="N"?"":`<span class="uhint">Tippe auf den Einheiten-Knopf, bis die richtige Einheit erscheint.</span>`}</div><div id="fb" aria-live="polite"></div>`,"#ans");
  let ui=-1;const btn=$("#ub");
  if(btn)btn.addEventListener("click",()=>{if(btn.classList.contains("right"))return;ui=(ui+1)%ULIST.length;btn.classList.remove("empty");btn.innerHTML=`${ULIST[ui]} <span class="ar">▸</span>`});
  bind(t,()=>ui<0?null:ULIST[ui],()=>success(id))}
+/* ===== Auswahl- und Antipp-Aufgaben ===== */
+function SETS(a){return a.length?"{"+a.join("; ")+"}":"{ }"}
+const _unused_sets=a=>a.length?"{"+a.join("; ")+"}":"{ }";
+function stationSel(id,t,head){const isC=t.dim==="C";
+ const body=isC?`<div class="opts">${t.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}">${o}</button>`).join("")}</div>`
+  :`<p class="selhint">${t.hint||"Tippt alle passenden Ergebnisse an. Nochmal tippen nimmt sie wieder weg."}</p><div class="chips ${/^Ω/.test(t.pre||"")?"om":/^(Ā|B̄)/.test(t.pre||"")?"ab":""}${t.grid?" grid":""}" ${t.grid?`style="grid-template-columns:repeat(${t.grid},auto)"`:""}>${t.pool.map((o,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="false">${o}</button>`).join("")}</div><div class="setv" id="setv"></div><div class="row" style="justify-content:center"><button class="btn" id="check">Prüfen</button></div>`;
+ showPanel(head+`<div class="card"><p class="q">${t.q}</p>${t.fig||""}</div>${body}<div id="fb" aria-live="polite"></div>`,isC?".opt":".chip");
+ const done=()=>{beep(true);panel.querySelectorAll(".opt,.chip,#check").forEach(b=>b.disabled=true);success(id)};
+ if(isC){panel.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{if(b.disabled)return;const i=+b.dataset.i;
+   if(i===t.ans){b.classList.add("right");done()}else{b.classList.add("wrongo");setTimeout(()=>b.classList.remove("wrongo"),900);wrong(t,"Das passt nicht.")}}));return}
+ const sel=new Set(),cur=()=>t.pool.filter((_,i)=>sel.has(i)),upd=()=>{$("#setv").innerHTML=(t.pre||"")+SETS(cur())};upd();
+ panel.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{const i=+b.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);b.classList.toggle("on",sel.has(i));b.setAttribute("aria-pressed",sel.has(i));upd()}));
+ $("#check").addEventListener("click",()=>{const v=cur(),A=new Set(t.ans);
+  if(v.length===A.size&&v.every(x=>A.has(x)))return done();
+  const fehlt=t.ans.filter(x=>!v.includes(x)).length,zuviel=v.filter(x=>!A.has(x)).length;
+  wrong(t,zuviel&&fehlt?"Da ist etwas zu viel und es fehlt auch noch etwas.":zuviel?"Da ist mindestens ein Ergebnis zu viel.":"Es fehlt noch mindestens ein Ergebnis.")})}
+
+function mix(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function C(q,opts,ri,o){const ord=o&&o.shuf===false?opts.map((x,i)=>i):mix(opts.map((x,i)=>i));return T(q,"C",ord.indexOf(ri),Object.assign({opts:ord.map(i=>opts[i])},o||{}))}
+function Sx(q,pool,ans,o){const t=T(q,"S",0,Object.assign({pool},o||{}));t.ans=ans;return t}
+
 /* Zahl lesen: Komma oder Punkt, Leerzeichen und Tausenderpunkte erlaubt */
 function parseNum(s){s=String(s).trim().replace(/[\s ]+/g,"").replace(/[−–]/g,"-");
  if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,"");
@@ -565,6 +617,7 @@ function plan(){if(!S.started){intro();return}
 const LH_H=1428710757,lhHash=t=>{let h=5381;for(const c of t)h=(h*33^c.charCodeAt(0))>>>0;return h};
 let LHOK=false;try{LHOK=sessionStorage.getItem("lh-ok")==="1"}catch(e){}
 function lhErg(t){const l=t.lh;let v;
+ if(t.dim==="C")return t.opts[t.ans];if(t.dim==="S")return (t.pre||"")+SETS(t.ans);
  if(l.e==="€")v=(+t.ans).toFixed(2).replace(".",",")+" €";else if(l.u)v=de(t.ans/UNITS[l.u][1])+" "+l.u;else v=de(t.ans)+(l.e?" "+l.e:"");
  return (t.tol?"≈ ":"")+v+(t.tol?' <span style="font-weight:400;opacity:.8">('+(t.dim==="L"?"Messwert, ±1 mm zählt":"aus den Messwerten, kleine Abweichungen zählen")+')</span>':"")}
 function lehrerHilfe(){
