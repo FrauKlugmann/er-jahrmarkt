@@ -556,7 +556,7 @@ function win(){overlay.hidden=true;panel.innerHTML="";clearInterval(tick);
  later(()=>{
   showPanel(`<p class="label">${CFG.openShort}</p><h2 id="ptitle">Raum ${ROOM} geschafft!</h2><p>${CFG.winText}</p>
    <div class="stats"><div class="card"><div class="n">${fmt(used).replace("+","")}</div><span class="label">Zeit in Raum ${ROOM}</span></div><div class="card"><div class="n">${S.mistakes}</div><span class="label">Fehlversuche</span></div><div class="card"><div class="n">${fmt(S.seconds).replace("+","−")}</div><span class="label">Restzeit für Raum 3</span></div></div>
-   <div class="row"><a class="btn" href="raum4.html" style="text-decoration:none">Weiter zu Raum 4 ➜</a><button class="btn alt" id="again">Nochmal mit neuen Aufgaben</button></div>`,"#again");
+   <div class="row"><a class="btn" href="raum${ROOM+1}.html?rest=${out.rest}&fehler=${out.fehler}&zeit=${out.zeit}" target="_self">Weiter zu Raum ${ROOM+1} ➜</a><button class="btn alt" id="again">Nochmal mit neuen Aufgaben</button></div>`,"a.btn");
   panel.querySelector(".close").hidden=true;$("#again").addEventListener("click",restart)},3600)}
 function plan(){if(!S.started){intro();return}
  showPanel(`<h2 id="ptitle">Übersicht</h2><div class="keytags">${ORDER.map((k,i)=>S.st[k].done?`<span class="keytag got">${ST[k].name}: ${i+1}. Ziffer ${S.st[k].digit}</span>`:(S.st[k].i>0?`<span class="keytag">${ST[k].name}: ${S.st[k].i} von ${PER}</span>`:`<span class="keytag">❓ noch nicht gefunden</span>`)).join("")}</div><p>Fehlversuche bisher: <b>${S.mistakes}</b></p><div class="row"><button class="btn" data-close>Zurück</button></div>`)}
